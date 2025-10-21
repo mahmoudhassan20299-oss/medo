@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة الأقساط</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f0f0f0;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* شاشة تسجيل الدخول */
+    #loginScreen {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: #f0f0f0;
+    }
+    #loginScreen input {
+      padding: 12px;
+      margin: 10px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      width: 300px;
+    }
+    #loginScreen button {
+      padding: 12px;
+      background-color: #49a09d;
+      color: white;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 320px;
+    }
+    #loginScreen button:hover {
+      background-color: #5f2c82;
+    }
+    .error-message {
+      color: red;
+      margin-top: 10px;
+    }
+    .welcome-message {
+      font-size: 40px;
+      font-weight: bold;
+      color: #49a09d;
+      text-align: center;
+      margin-bottom: 20px;
+      font-family: 'Arial', sans-serif;
+      letter-spacing: 2px;
+    }
+
+    /* باقي التنسيقات */
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+    .header {
+      background-color: #49a09d;
+      padding: 15px;
+      color: white;
+      text-align: center;
+      font-size: 20px;
+      border-radius: 10px 10px 0 0;
+    }
+    .header a {
+      color: white;
+      text-decoration: none;
+      padding: 10px 20px;
+      margin: 0 10px;
+      font-size: 18px;
+      border-radius: 5px;
+      transition: 0.3s ease;
+    }
+    .header a:hover {
+      background-color: #5f2c82;
+      transform: scale(1.1);
+    }
+    h1 {
+      text-align: center;
+      font-size: 30px;
+      margin-top: 20px;
+    }
+    .service-page {
+      display: none;
+      padding: 30px;
+      background-color: #f7f7f7;
+      border-radius: 10px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      margin: 20px auto;
+      width: 90%;
+      max-width: 600px;
+    }
+    .service-page input,
+    .service-page button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+    }
+    .service-page button {
+      background-color: #49a09d;
+      color: white;
+      cursor: pointer;
+    }
+    .service-page button:hover {
+      background-color: #5f2c82;
+    }
+    #searchBox {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    #searchBox input {
+      width: 70%;
+      padding: 12px;
+      font-size: 18px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+    }
+    #searchButton {
+      padding: 12px 20px;
+      font-size: 18px;
+      background-color: #49a09d;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #suggestions {
+      list-style-type: none;
+      padding: 0;
+      margin: 10px auto;
+      background-color: white;
+      border: 1px solid #ddd;
+      width: 80%;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    #suggestions li {
+      padding: 10px;
+      cursor: pointer;
+    }
+    #suggestions li:hover {
+      background-color: #f0f0f0;
+    }
+    .print-btn {
+      background-color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginScreen">
+    <div class="welcome-message">مرحبًا بك يا محمد علي</div>
+    <input type="text" id="username" placeholder="اسم المستخدم" />
+    <input type="password" id="password" placeholder="كلمة السر" />
+    <button onclick="login()">تسجيل الدخول</button>
+    <div id="loginError" class="error-message"></div>
+  </div>
+
+  <!-- واجهة النظام -->
+  <div id="mainApp" style="display: none;">
+    <div class="header">
+      <a href="javascript:void(0)" onclick="showService('add')">إضافة عميل</a>
+      <a href="javascript:void(0)" onclick="showService('pay')">دفع قسط</a>
+      <a href="javascript:void(0)" onclick="showService('statement')">كشف حساب</a>
+      <a href="javascript:void(0)" onclick="showService('delete')">حذف عميل</a>
+    </div>
+
+    <div class="container" id="searchSection">
+      <h1>معرض الســاهي</h1>
+      <h1>نـــظــام إدارة الأقــســاط</h1>
+      <div id="searchBox">
+        <input type="text" id="searchInput" placeholder="اكتب اسم العميل هنا..." onkeyup="suggestNames()" />
+        <input type="text" id="searchPageInput" placeholder="بحث برقم الصفحة" onkeyup="searchByPage()" />
+        <button id="searchButton" onclick="handleSearch()">بحث</button>
+      </div>
+      <ul id="suggestions"></ul>
+      <div id="clientSection" style="margin-top: 20px;"></div>
+    </div>
+
+    <div class="service-page" id="addService">
+      <h2>إضافة عميل</h2>
+      <input type="text" id="newClientName" placeholder="اسم العميل" />
+      <input type="text" id="newClientJob" placeholder="وظيفة العميل" />
+      <input type="text" id="newClientPhone" placeholder="رقم الهاتف" />
+      <input type="text" id="newClientAddress" placeholder="عنوان العميل" />
+      <input type="number" id="newClientTotal" placeholder="الإجمالي" />
+      <input type="number" id="newClientAdvance" placeholder="المقدم" />
+      <input type="text" id="newClientPage" placeholder="رقم الصفحة" />
+      <button onclick="addClient()">إضافة العميل</button>
+      <button onclick="backToSearch()">الرجوع للبحث</button>
+    </div>
+
+    <div class="service-page" id="payService">
+      <h2>دفع قسط</h2>
+      <input type="text" id="payClientInput" placeholder="أدخل اسم العميل أو رقم الصفحة" />
+      <button onclick="showPaySection()">إظهار البيانات</button>
+      <div id="payClientInfo"></div>
+    </div>
+
+    <div class="service-page" id="statementService">
+      <h2>كشف حساب</h2>
+      <input type="text" id="statementClientName" placeholder="أدخل اسم العميل أو رقم الصفحة" />
+      <button onclick="showStatement()">إظهار كشف الحساب</button>
+      <div id="statementClientActions"></div>
+    </div>
+
+    <div class="service-page" id="deleteService">
+      <h2>حذف عميل</h2>
+      <input type="text" id="deleteClientName" placeholder="أدخل اسم العميل" />
+      <button onclick="deleteClient()">حذف</button>
+    </div>
+  </div>
+
+  <script>
+    // بيانات تسجيل الدخول
+    const validUsername = "M";
+    const validPassword = "Mm1102006Mm";
+
+    function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const errorDiv = document.getElementById("loginError");
+
+      if (username === validUsername && password === validPassword) {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("mainApp").style.display = "block";
+      } else {
+        errorDiv.textContent = "اسم المستخدم أو كلمة السر غير صحيحة!";
+      }
+    }
+
+    // بقية الكود كما هو...
+    let clients = [];
+
+    function showService(service) {
+      document.querySelectorAll(".service-page").forEach(p => p.style.display = "none");
+      document.getElementById(service + "Service").style.display = "block";
+      document.getElementById("searchSection").style.display = "none";
+    }
+
+    function backToSearch() {
+      document.querySelectorAll(".service-page").forEach(p => p.style.display = "none");
+      document.getElementById("searchSection").style.display = "block";
+    }
+
+    function suggestNames() {
+      const input = document.getElementById("searchInput").value.toLowerCase();
+      const suggestions = document.getElementById("suggestions");
+      suggestions.innerHTML = '';
+      if (input) {
+        clients.filter(c => c.name && c.name.toLowerCase().includes(input)).forEach(c => {
+          const li = document.createElement('li');
+          li.textContent = c.name;
+          li.onclick = () => {
+            document.getElementById('searchInput').value = c.name;
+            suggestions.innerHTML = '';
+          };
+          suggestions.appendChild(li);
+        });
+      }
+    }
+
+    function handleSearch() {
+      const name = document.getElementById("searchInput").value.trim();
+      const client = clients.find(c => c.name === name);
+      const section = document.getElementById("clientSection");
+      if (!client) {
+        section.innerHTML = "<p style='color:red;'>العميل غير موجود.</p>";
+        return;
+      }
+      section.innerHTML = formatClientInfo(client);
+    }
+
+    function searchByPage() {
+      const page = document.getElementById("searchPageInput").value.trim();
+      const section = document.getElementById("clientSection");
+      if (!page) {
+        section.innerHTML = "";
+        return;
+      }
+      const client = clients.find(c => c.page === page);
+      if (!client) {
+        section.innerHTML = "<p style='color:red;'>العميل غير موجود في هذه الصفحة.</p>";
+        return;
+      }
+      section.innerHTML = formatClientInfo(client);
+    }
+
+    function formatClientInfo(client) {
+      // نرجع HTML كسلسلة باستخدام template literal
+      return `
+        <div>
+          <h3>بيانات العميل: ${client.name}</h3>
+          <p>الوظيفة: ${client.job}</p>
+          <p>الهاتف: ${client.phone}</p>
+          <p>العنوان: ${client.address}</p>
+          <p>رقم الصفحة: ${client.page}</p>
+          <p>الإجمالي: ${client.total} جنيه</p>
+          <p>المقدم: ${client.advance} جنيه</p>
+          <p>المدفوع: ${client.paid} جنيه</p>
+          <p>المتبقي: ${client.remaining} جنيه</p>
+        </div>
+      `;
+    }
+
+    function addClient() {
+      const name = document.getElementById("newClientName").value.trim();
+      const job = document.getElementById("newClientJob").value.trim();
+      const phone = document.getElementById("newClientPhone").value.trim();
+      const address = document.getElementById("newClientAddress").value.trim();
+      const page = document.getElementById("newClientPage").value.trim();
+      const total = Number(document.getElementById("newClientTotal").value);
+      const advance = Number(document.getElementById("newClientAdvance").value);
+      if (!name || !job || !phone || !address || !page || isNaN(total) || isNaN(advance)) {
+        alert("يرجى إدخال جميع البيانات بشكل صحيح.");
+        return;
+      }
+      clients.push({ name, job, phone, address, page, total, advance, paid: 0, remaining: total - advance });
+      alert("تمت إضافة العميل بنجاح.");
+      // تفريغ الحقول بعد الإضافة (اختياري)
+      document.getElementById("newClientName").value = "";
+      document.getElementById("newClientJob").value = "";
+      document.getElementById("newClientPhone").value = "";
+      document.getElementById("newClientAddress").value = "";
+      document.getElementById("newClientPage").value = "";
+      document.getElementById("newClientTotal").value = "";
+      document.getElementById("newClientAdvance").value = "";
+      backToSearch();
+    }
+
+    function showPaySection() {
+      const value = document.getElementById("payClientInput").value.trim();
+      const index = clients.findIndex(c => c.name === value || c.page === value);
+      const section = document.getElementById("payClientInfo");
+      if (!value) {
+        section.innerHTML = "<p style='color:red;'>يرجى إدخال اسم العميل أو رقم الصفحة.</p>";
+        return;
+      }
+      if (index === -1) {
+        section.innerHTML = "<p style='color:red;'>العميل غير موجود.</p>";
+        return;
+      }
+      const client = clients[index];
+      // نعرض بيانات العميل مع حقل المبلغ وزر للدفع
+      section.innerHTML = `
+        ${formatClientInfo(client)}
+        <div style="margin-top:10px;">
+          <input type="number" id="payAmount" placeholder="المبلغ المراد دفعه" />
+          <button onclick="processPaymentIndex(${index})">دفع</button>
+        </div>
+      `;
+    }
+
+    function processPaymentIndex(index) {
+      const client = clients[index];
+      if (!client) {
+        alert("خطأ: العميل غير موجود.");
+        return;
+      }
+      const amount = Number(document.getElementById("payAmount").value);
+      if (!amount || amount <= 0) {
+        return alert("مبلغ غير صالح.");
+      }
+      if (amount > client.remaining) {
+        return alert("المبلغ أكبر من المتبقي.");
+      }
+      client.paid += amount;
+      client.remaining -= amount;
+      alert("تم الدفع بنجاح.");
+      // إعادة عرض بيانات الدفع بعد التحديث
+      showPaySection();
+    }
+
+    function showStatement() {
+      const value = document.getElementById("statementClientName").value.trim();
+      const div = document.getElementById("statementClientActions");
+      if (!value) {
+        div.innerHTML = "<p style='color:red;'>يرجى إدخال اسم العميل أو رقم الصفحة.</p>";
+        return;
+      }
+      const client = clients.find(c => c.name === value || c.page === value);
+      if (!client) return div.innerHTML = "<p style='color:red;'>العميل غير موجود.</p>";
+      div.innerHTML = formatClientInfo(client);
+    }
+
+    function deleteClient() {
+      const name = document.getElementById("deleteClientName").value.trim();
+      const index = clients.findIndex(c => c.name === name);
+      if (index === -1) return alert("العميل غير موجود.");
+      clients.splice(index, 1);
+      alert("تم حذف العميل.");
+      backToSearch();
+    }
+  </script>
+</body>
+
+</html>
